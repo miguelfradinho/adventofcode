@@ -6,19 +6,22 @@ import "core:strconv"
 import "core:strings"
 
 
-
-file_name :: "day1_input.txt"
+file_name :: "day1_example.txt"
 MAX_VALUE :: 100
 
-counter : int = 50
-is_zero_times : int
-main :: proc()
+read_file :: proc(file : string ) -> string
 {
-    file, _ := os.read_entire_file(file_name, context.allocator)
+    f, _ := os.read_entire_file(file, context.allocator)
+    defer delete(f, context.allocator)
+    return string(f)
+}
 
-    lines_input := string(file)
+part_one :: proc(lines_input : ^string) -> int
+{
+    counter : int = 50
+    is_zero_times : int
 
-    for line in strings.split_lines_iterator(&lines_input)
+    for line in strings.split_lines_iterator(lines_input)
     {
         rotation, _ := strings.substring_to(line, 1)
         rotate_times, _ := strconv.parse_uint(line[1:])
@@ -30,9 +33,13 @@ main :: proc()
             is_zero_times += 1
         }
     }
+    return is_zero_times
+}
 
-    fmt.println(is_zero_times)
+main :: proc()
+{
+    lines := read_file(file_name)
+    part_one_answer := part_one(&lines)
 
-    // This could be placed right after reading, but placing it here just to get used to it for now
-    defer delete(file, context.allocator)
+    fmt.println("Part 1:", part_one_answer)
 }
