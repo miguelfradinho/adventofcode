@@ -114,7 +114,7 @@ read_file :: proc(file : string) -> [dynamic]string
     return lines
 }
 
-part_one :: proc(lines_input : ^[dynamic]string) -> int
+part_one :: proc(lines_input : []string) -> int
 {
     counter : int = 50
     is_zero_times : int
@@ -133,7 +133,7 @@ part_one :: proc(lines_input : ^[dynamic]string) -> int
     return is_zero_times
 }
 
-part_two :: proc(lines_input : ^[dynamic]string) -> int
+part_two :: proc(lines_input : []string) -> int
 {
     counter : int = 50
     is_zero_times : int
@@ -174,8 +174,8 @@ main :: proc()
     // this will run after the end of program, and clean up the pointer + underlying data
     defer delete(lines)
 
-    part_one_answer := part_one(&lines)
+    part_one_answer := part_one(lines[:])
     fmt.println("Part 1:", part_one_answer)
-    part_two_answer := part_two(&lines)
+    part_two_answer := part_two(lines[:])
     fmt.println("Part 2:", part_two_answer)
 }
