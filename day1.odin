@@ -60,7 +60,7 @@ when !ODIN_DEBUG
 file_name :: "day1_input.txt"
 MAX_VALUE :: 100
 
-read_file :: proc(file : string) -> [dynamic]string
+read_file :: proc(file : string) -> []string
 {
     /*
     Odin does really smart stuff
@@ -111,7 +111,7 @@ read_file :: proc(file : string) -> [dynamic]string
     // We'd instead have to ALSO do `defer for l in lines do delete(l)`
     // As otherwise we'd be leaving open the pointers to the now-closed file contents
 
-    return lines
+    return lines[:]
 }
 
 part_one :: proc(lines_input : []string) -> int
@@ -174,8 +174,8 @@ main :: proc()
     // this will run after the end of program, and clean up the pointer + underlying data
     defer delete(lines)
 
-    part_one_answer := part_one(lines[:])
+    part_one_answer := part_one(lines)
     fmt.println("Part 1:", part_one_answer)
-    part_two_answer := part_two(lines[:])
+    part_two_answer := part_two(lines)
     fmt.println("Part 2:", part_two_answer)
 }
