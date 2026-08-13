@@ -60,60 +60,48 @@ when !ODIN_DEBUG
 file_name :: "day1_input.txt"
 MAX_VALUE :: 100
 
-read_file :: proc(file : string) -> []string
+@(require_results)
+read_file_as_lines :: proc(
+    file : string,
+    allocator := context.allocator,
+    loc := #caller_location, // To help with tracking potential missing de-allocations
+) -> []string
 {
-    /*
-    Odin does really smart stuff
-    Reading the entire file returns [a slice of] the file's contents
-    And defer, as expected, will de-allocate & clean up the memory of the file
+    // Note: this is unnecessary, but here for clarity
+    // Reading the entire file returns [a slice of] the file's contents
+    f : []byte
 
-    But Odin still requires us to be explicit about it
-    If we used `context.allocator`, we'd be propagating the pointers related to our
-    "self-contained" read file method into the global program.
+    // If we used `context.allocator` instead of the `temp_allocator`
+    //We'd be propagating both the pointers and the data, rather than only the lines we want
+    // into the global program, which would make this procedure less "self-contained"
+    f, _ = os.read_entire_file(file, context.temp_allocator, loc = loc)
 
-    So instead, allocate this on the temporary allocator only
-    */
+    // As we're using the temporary one, we can leave the cleanup to the main program
+    // So we don't really need to do `defer delete(f, context.temp_allocator)`
 
-    f, _ := os.read_entire_file(file, context.temp_allocator)
-    defer delete(f, context.temp_allocator)
+    // `f` is a (slice) []byte, doing `string(f)` will be a no-allocations alias of the data
+    // (which ends up being probably equivalent to using transmute)
+    f_data := string(f)
+    // But we do want to return the lines themselves, not just 1 string, so a clone _will_ need to happen
 
-    /*
-    Additionally, we also need to take into account that
-    casting the []byte to string is really just an alias
+    // (there's at least) 2 approaches we could take:
+    // - 1) `split_lines_iterator` and on each iteration, append a cloned string to the dynamic array, and return as slice of it (basically, what https://odin-lang.org/news/read-a-file-line-by-line/#iterator-approach alludes to)
+    // - 2) `split_lines` (what we're doing below)
 
-    So while the code would compile and run,
-    Since we're using the contents of f underlyingly, we'd run into 2 issues:
-    - 1) extra slowness due to memory access (probably validating bounds and/or allocating extra memory)
-    - 2) Unpredictable behaviour, as our program would try to read from wherever we allocate to, which would, when we're reading the input file, result in garbage/stale memory.
-    In the best case (2) would result in us just reading from e.g. part 1.
-    In the worst, we'd have an illegal memory access and/or crashing the system
-    */
+    // We're taking the 2nd approach, and we'll only clone the entire string (file's contents) one time
+    // Rather than cloning each individual line on each iteration (same storage, less allocations)
+    file_lines, _ := strings.split_lines(
+        s = strings.clone(f_data, allocator = allocator, loc = loc),
+        allocator = allocator,
+        loc = loc,
+    )
+    // Sure, we'll still have to incur on the allocations of `split_lines` of each  (new) slices [in practice, pointers+len]
+    // But by doing this over the iterator, we never actually have to move the cloned string (nor does it ever get split, we still store the original with the line breaks)
 
-    // One way to bypass that, is to instead clone the contents of f
-    // and putting it on the temporary allocator
-    lines_input := strings.clone(string(f), context.temp_allocator)
-
-    lines : [dynamic]string
-    // Since we're iterating over their contents and adding to the dynamic array
-    for line in strings.split_lines_iterator(&lines_input)
-    {
-        // It'd also be equivalent to do the clone here (and instead, putting it on the context.allocator)
-        append(&lines, line)
-    }
-
-    // By using the temporary allocator for `lines_input`
-    // We ensure its pointer + len size is cleared up correctly
-
-    // So all we're left with is instead our dynamic array, and no leftover memory
-    // which can be cleaned up as normal with `defer delete(lines)`
-
-    // If we hadn't used the temporary allocator above for `lines_input`
-    // We'd instead have to ALSO do `defer for l in lines do delete(l)`
-    // As otherwise we'd be leaving open the pointers to the now-closed file contents
-
-    return lines[:]
+    return file_lines
 }
 
+@(require_results)
 part_one :: proc(lines_input : []string) -> int
 {
     counter : int = 50
@@ -133,6 +121,7 @@ part_one :: proc(lines_input : []string) -> int
     return is_zero_times
 }
 
+@(require_results)
 part_two :: proc(lines_input : []string) -> int
 {
     counter : int = 50
@@ -157,7 +146,7 @@ part_two :: proc(lines_input : []string) -> int
             {
                 potential_crossovers -= 1
             }
-             else if (remainder == 0)
+            else if (remainder == 0)
             {
                 potential_crossovers += 1
             }
@@ -170,10 +159,14 @@ part_two :: proc(lines_input : []string) -> int
 
 main :: proc()
 {
-    lines := read_file(file_name)
+    lines : []string = read_file_as_lines(file_name)
+    // This is not really necessary here (could be deferred), but here to illustrate the self-contained of the procedure above
+    // And also for manually debugging
+    free_all(context.temp_allocator)
     // this will run after the end of program, and clean up the pointer + underlying data
     defer delete(lines)
 
+    // we don't need to pass in a reference, as Odin will automatically do it for us if the slice is bigger than 16 bytes
     part_one_answer := part_one(lines)
     fmt.println("Part 1:", part_one_answer)
     part_two_answer := part_two(lines)
