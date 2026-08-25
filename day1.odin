@@ -1,3 +1,4 @@
+#+build ignore
 package adventofcode_25_day1
 
 import "base:runtime"
@@ -57,7 +58,7 @@ when !ODIN_DEBUG
     _ :: mem
 }
 
-file_name :: "day1_input.txt"
+file_path :: "day1_input.txt"
 MAX_VALUE :: 100
 
 @(require_results)
@@ -118,7 +119,7 @@ part_two :: proc(lines_input : []string) -> int
 
 main :: proc()
 {
-    lines : []string = read_file_as_lines(file_name)
+    lines : []string = read_file_as_lines(file_path)
     // This is not really necessary here (could be deferred), but here to illustrate the self-contained of the procedure above
     // And also for manually debugging
     free_all(context.temp_allocator)
