@@ -1,4 +1,4 @@
-package adventofcode_25
+package adventofcode_25_day2
 
 import "core:log"
 import "core:os"
