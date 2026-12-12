@@ -87,7 +87,7 @@ read_lines_from_file :: proc(
     f : []byte
     f_err : os.Error
 
-    f, f_err = os.read_entire_file_from_file(file, context.temp_allocator, loc = loc)
+    f, f_err = os.read_entire_file_from_file(file, allocator, loc = loc)
     if f_err != nil
     {
         log.errorf("Unable to read '%v' due to error '%v'", file, f_err)
@@ -95,14 +95,10 @@ read_lines_from_file :: proc(
     }
 
     // Transmute []u8 -> string is an alias
-    f_data := transmute(string) f
-    // Doing split_lines over the cloned data ensures the caller is still in control of the allocations
+    f_data := transmute(string)f
 
-    file_lines, _ := strings.split_lines(
-        s = strings.clone(f_data, allocator = allocator, loc = loc),
-        allocator = allocator,
-        loc = loc,
-    )
+    // This will allocate only the slice's pointers, since the backing data was already allocated above
+    file_lines, _ := strings.split_lines(f_data, allocator = allocator, loc = loc)
 
     return file_lines, os.ERROR_NONE
 }

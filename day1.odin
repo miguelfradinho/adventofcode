@@ -66,14 +66,13 @@ solution_26_day_1_both_parts :: proc(lines_input : []string, allocator : runtime
     {
         le_max, le_min := find_max_min_by_value(le_counts)
         // implies allocating the int from the string
-        top_x[id], _ = strconv.parse_int(strings.clone(le_max, context.temp_allocator))
-        bot_x[id], _ = strconv.parse_int(strings.clone(le_min, context.temp_allocator))
+        top_x[id], _ = strconv.parse_int(le_max)
+        bot_x[id], _ = strconv.parse_int(le_min)
         // delete from map so we can keep finding the remainder
         delete_key(&le_counts, le_max)
         delete_key(&le_counts, le_min)
     }
 
-    free_all(context.temp_allocator)
     // We're done with the map, yeet it
     delete(le_counts)
 
