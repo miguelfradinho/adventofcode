@@ -1,3 +1,5 @@
+#+vet
+#+vet !unused-imports
 package adventofcode_26
 
 import "base:runtime"

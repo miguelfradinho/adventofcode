@@ -142,7 +142,10 @@ get_input_file :: proc(
 {
     temp_allocator := context.temp_allocator
     input_name := input_file_name(day = day, allocator = temp_allocator)
-    input_path, _ := os.join_path({get_input_folder(allocator = temp_allocator), input_name}, allocator = temp_allocator)
+    input_path, _ := os.join_path(
+        {get_input_folder(allocator = temp_allocator), input_name},
+        allocator = temp_allocator,
+    )
 
     // if it exists, easy peasy, just open it and return to the caller
     if os.exists(input_path)

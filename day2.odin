@@ -3,7 +3,6 @@
 package adventofcode_26
 
 import "base:runtime"
-import "core:fmt"
 import "core:strings"
 import "core:unicode/utf8"
 
@@ -88,12 +87,9 @@ solution_26_day_2_part2 :: proc(lines_input : []string) -> int
     return solution_26_day_2_part1({le_real_input})
 }
 
-solution_26_day_2 :: proc(lines : []string, allocator : runtime.Allocator)
+solution_26_day_2 :: proc(lines : []string, allocator : runtime.Allocator) -> (solution_answer, solution_answer)
 {
-    part_one_answer := solution_26_day_2_part1(lines)
-    fmt.println("Part 1:", part_one_answer)
-    part_two_answer := solution_26_day_2_part2(lines)
-    fmt.println("Part 2:", part_two_answer)
+    return solution_26_day_2_part1(lines), solution_26_day_2_part2(lines)
 }
 
 
