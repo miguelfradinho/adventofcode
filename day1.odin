@@ -1,10 +1,7 @@
 package adventofcode_26
 
 import "base:runtime"
-import "core:fmt"
 import "core:math"
-import "core:mem"
-import "core:os"
 import "core:strconv"
 import "core:strings"
 import "core:simd"
@@ -90,11 +87,9 @@ solution_26_day_1_both_parts :: proc(lines_input : []string, allocator : runtime
     return le_max, le_min
 }
 
-solution_26_day_1 :: proc(lines : []string, allocator : runtime.Allocator)
+solution_26_day_1 :: proc(lines : []string, allocator : runtime.Allocator) -> (solution_answer, solution_answer)
 {
-    part_one_answer, part_two_answer := solution_26_day_1_both_parts(lines, allocator)
-    fmt.println("Part 1:", part_one_answer)
-    fmt.println("Part 2:", part_two_answer)
+    return solution_26_day_1_both_parts(lines, allocator)
 }
 
 import "core:testing"

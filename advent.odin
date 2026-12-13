@@ -112,8 +112,7 @@ main :: proc()
     // TODO: Make it properly support other years
     if year != 2026 do year = 2026
 
-    fmt.printfln("Advent of Code - %v", year)
-
+    fmt.printfln("Advent of Code - %v - Day %v", year, day)
     when USE_TRACK_ALLOCATOR
     {
         fmt.printfln("Total memory allocated - Argument Parsing: {:#.3M}", track.total_memory_allocated)
@@ -122,13 +121,13 @@ main :: proc()
 
     // TODO: Maybe make this enumerated arrays so we can initialize them inline?
     // It'd cost some extra byte with the enum, but it'd definitely be cleaner
-    solutions_26 : map[int]proc(_ : []string, _ : runtime.Allocator)
+    solutions_26 : map[int]proc(_ : []string, _ : runtime.Allocator) -> (solution_answer, solution_answer)
     solutions_26[1] = solution_26_day_1
-    solutions_26[2] = solution_26_day_2
-    solutions_26[3] = solution_26_day_3
+    //solutions_26[2] = solution_26_day_2
+    //solutions_26[3] = solution_26_day_3
     defer delete(solutions_26)
 
-    solutions : map[int]proc(_ : []string, _ : runtime.Allocator)
+    solutions : map[int]proc(_ : []string, _ : runtime.Allocator) -> (solution_answer, solution_answer)
 
     switch year
     {
@@ -179,15 +178,17 @@ main :: proc()
         fmt.printfln("Total memory allocated - Before solution: {:#.8M}", track.total_memory_allocated)
     }
 
-    stopwatch : time.Stopwatch
     when PROFILING
     {
         spall.SCOPED_EVENT(&spall_ctx, &spall_buffer, #procedure)
     }
 
+    stopwatch : time.Stopwatch
     time.stopwatch_start(&stopwatch)
-    curr_sol(lines, context.allocator)
+    part1_answer, part2_answer := curr_sol(lines, context.allocator)
     time.stopwatch_stop(&stopwatch)
+    fmt.println("Part 1:", part1_answer)
+    fmt.println("Part 2:", part2_answer)
     fmt.printfln("Time taken: %v", time.stopwatch_duration(stopwatch))
 
     when USE_TRACK_ALLOCATOR
