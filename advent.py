@@ -1,15 +1,15 @@
 import typing
 from typing import Callable, TextIO
 
-import sol_snake
-import utils_files
-from utils_files import get_example_file, get_exercise_file
+import adventofcode_26
+import base.utils_files as utils_files
+from base.utils_files import get_example_file, get_exercise_file
 import argparse
 
 type Solution = Callable[[TextIO, bool], typing.Any]
 
-SKIP_DAYS : list[int] = [2,3,4,5,6, 7, 8, 9, 10, 11, 12]
-STOP_BEFORE = 2
+SKIP_DAYS : list[int] = [1,2]
+STOP_BEFORE = 4
 AOC_YEAR = 2026
 
 def print_day_separator():
@@ -44,7 +44,7 @@ def main(args: argparse.Namespace):
 
         try:
             fnc_name = f"day_{day}"
-            solution : Solution = getattr(sol_snake, fnc_name)
+            solution : Solution = getattr(adventofcode_26, fnc_name)
         except AttributeError:
             print("Solution not found, skipping...")
             continue
