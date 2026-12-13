@@ -1,20 +1,30 @@
 package adventofcode_26
 
+import "core:time/datetime"
 import "base:runtime"
+import "core:debug/trace"
 import "core:flags"
 import "core:fmt"
 import "core:log"
 import "core:os"
+import "core:prof/spall"
 import "core:strings"
+import "core:sync"
 import "core:time"
-import "core:debug/trace"
+
+USE_TRACK_ALLOCATOR :: #config(TRACK_ALLOCATIONS, ODIN_DEBUG)
+PROFILING :: #config(PROFILING, false)
+
 
 // Allowing -vet to run with unused imports, but removing debug-only ones
-when !ODIN_DEBUG
+when !USE_TRACK_ALLOCATOR
 {
-    //
-    _ :: runtime
     _ :: trace
+}
+when !PROFILING
+{
+    _ :: sync
+    _ :: spall
 }
 
 ArgumentParser :: struct
@@ -27,9 +37,32 @@ ArgumentParser :: struct
     setup : bool `usage:"WIP - Setup stuff"`,
 }
 
+when PROFILING
+{
+    spall_ctx : spall.Context
+    @(thread_local)
+    spall_buffer : spall.Buffer
+
+    @(instrumentation_enter)
+    spall_enter :: proc "contextless" (
+        proc_address, call_site_return_address : rawptr,
+        loc : runtime.Source_Code_Location,
+    )
+    { spall._buffer_begin(&spall_ctx, &spall_buffer, "", "", loc) }
+
+    @(instrumentation_exit)
+    spall_exit :: proc "contextless" (
+        proc_address, call_site_return_address : rawptr,
+        loc : runtime.Source_Code_Location,
+    )
+    {
+        spall._buffer_end(&spall_ctx, &spall_buffer)
+    }
+}
+
 main :: proc()
 {
-    when ODIN_DEBUG
+    when USE_TRACK_ALLOCATOR
     {
         track : trace.Tracking_Allocator
         trace.tracking_allocator_init(&track, context.allocator)
@@ -65,16 +98,27 @@ main :: proc()
         return
     }
 
+    when PROFILING
+    {
+        // only after argument parsing so we can create dynamic profiling
+        spall_ctx = spall.context_create(fmt.aprintf("%v_day%d_%v.spall", year, day,time.now()))
+        defer spall.context_destroy(&spall_ctx)
+        buffer_backing := make([]u8, spall.BUFFER_DEFAULT_SIZE)
+        defer delete(buffer_backing)
+        spall_buffer = spall.buffer_create(buffer_backing, u32(sync.current_thread_id()))
+        defer spall.buffer_destroy(&spall_ctx, &spall_buffer)
+    }
+
     // TODO: Make it properly support other years
     if year != 2026 do year = 2026
 
     fmt.printfln("Advent of Code - %v", year)
 
-    when ODIN_DEBUG {
+    when USE_TRACK_ALLOCATOR
+    {
         fmt.printfln("Total memory allocated - Argument Parsing: {:#.3M}", track.total_memory_allocated)
     }
     // TODO: print headers
-
 
     // TODO: Maybe make this enumerated arrays so we can initialize them inline?
     // It'd cost some extra byte with the enum, but it'd definitely be cleaner
@@ -84,7 +128,7 @@ main :: proc()
     solutions_26[3] = solution_26_day_3
     defer delete(solutions_26)
 
-    solutions :  map[int]proc(_ : []string, _ : runtime.Allocator)
+    solutions : map[int]proc(_ : []string, _ : runtime.Allocator)
 
     switch year
     {
@@ -99,20 +143,23 @@ main :: proc()
     input_file, _ := get_input_file(day, year, session_cookie = aoc_session)
     delete(aoc_session)
 
-    if !(day in solutions) {
+    if !(day in solutions)
+    {
         fmt.eprintfln("Solution for Day %v %v is not implemented!", day, year)
         return
     }
 
-    when ODIN_DEBUG {
+    when USE_TRACK_ALLOCATOR
+    {
         fmt.printfln("Total memory allocated - After getting input: {:#.3M}", track.total_memory_allocated)
     }
 
     curr_sol := solutions[day]
 
-    lines, _ := read_file_as_lines(input_file,  allocator = context.allocator)
+    lines, _ := read_file_as_lines(input_file, allocator = context.allocator)
 
-    when ODIN_DEBUG {
+    when USE_TRACK_ALLOCATOR
+    {
         fmt.printfln("Total memory allocated - After parsing input: {:#.8M}", track.total_memory_allocated)
     }
 
@@ -127,17 +174,24 @@ main :: proc()
     defer delete(lines)
     defer delete(lines[0]) // runs before the delete(slice)
 
-    when ODIN_DEBUG {
+    when USE_TRACK_ALLOCATOR
+    {
         fmt.printfln("Total memory allocated - Before solution: {:#.8M}", track.total_memory_allocated)
     }
 
     stopwatch : time.Stopwatch
+    when PROFILING
+    {
+        spall.SCOPED_EVENT(&spall_ctx, &spall_buffer, #procedure)
+    }
+
     time.stopwatch_start(&stopwatch)
     curr_sol(lines, context.allocator)
     time.stopwatch_stop(&stopwatch)
     fmt.printfln("Time taken: %v", time.stopwatch_duration(stopwatch))
 
-    when ODIN_DEBUG {
+    when USE_TRACK_ALLOCATOR
+    {
         fmt.printfln("Total memory allocated - After solution: {:#.8M}", track.total_memory_allocated)
     }
 }
