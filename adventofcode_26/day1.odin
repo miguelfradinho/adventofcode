@@ -7,6 +7,7 @@ import "core:math"
 import "core:strconv"
 import "core:strings"
 import "core:simd"
+import aoc_base "aoc:base"
 
 // D for dictionary, kek
 find_max_min_by_value :: proc(d : map[int]int) -> (int, int)
@@ -40,7 +41,7 @@ find_max_min_by_value :: proc(d : map[int]int) -> (int, int)
     return curr_max, curr_min
 }
 
-@(private = "file", require_results)
+@(require_results)
 solution_26_day_1_both_parts :: proc(lines_input : []string, allocator : runtime.Allocator) -> (int, int)
 {
     /*
@@ -67,6 +68,7 @@ solution_26_day_1_both_parts :: proc(lines_input : []string, allocator : runtime
     top_x : [total_entries_for_mult]int
     bot_x : [total_entries_for_mult]int
 
+    soluti
     top_x[0] = 1
     bot_x[0] = 1
 
@@ -89,19 +91,15 @@ solution_26_day_1_both_parts :: proc(lines_input : []string, allocator : runtime
     return le_max, le_min
 }
 
-solution_26_day_1 :: proc(lines : []string, allocator : runtime.Allocator) -> (solution_answer, solution_answer)
-{
-    return solution_26_day_1_both_parts(lines, allocator)
-}
-
 import "core:testing"
+
 @(test)
 solution_26_day_1_test :: proc(t : ^testing.T)
 {
 
-    day_1_example := Example{"./test/1_example.txt", 186276, 193050}
+    day_1_example := aoc_base.Example{"./test/1_example.txt", 186276, 193050}
 
-    lines, _ := read_lines_from_filename(day_1_example.example_file, context.temp_allocator)
+    lines, _ := aoc_base.read_lines_from_filename(day_1_example.example_file, context.temp_allocator)
 
     part1, part2 := solution_26_day_1_both_parts(lines, context.temp_allocator)
     testing.expect(t, part1 == day_1_example.expected_part1)

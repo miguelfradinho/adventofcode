@@ -1,4 +1,4 @@
-package adventofcode_26
+package base
 
 import "core:fmt"
 import "core:time"
@@ -6,6 +6,18 @@ import "core:time/datetime"
 import "core:time/timezone"
 
 AOC_START_YEAR :: 2015
+
+Day :: enum
+{
+    One,
+    Two,
+    Three,
+}
+Year :: enum
+{
+    Y_2026,
+    Y_2025,
+}
 
 get_aoc_now :: proc() -> datetime.DateTime
 {

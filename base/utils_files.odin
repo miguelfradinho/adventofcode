@@ -1,4 +1,4 @@
-package adventofcode_26
+package base
 
 import "base:runtime"
 import "core:fmt"

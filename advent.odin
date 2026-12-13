@@ -1,6 +1,6 @@
-package adventofcode_26
+package adventofcode
 
-import "core:time/datetime"
+import utils "aoc:base"
 import "base:runtime"
 import "core:debug/trace"
 import "core:flags"
@@ -11,6 +11,7 @@ import "core:prof/spall"
 import "core:strings"
 import "core:sync"
 import "core:time"
+import "core:time/datetime"
 
 USE_TRACK_ALLOCATOR :: #config(TRACK_ALLOCATIONS, ODIN_DEBUG)
 PROFILING :: #config(PROFILING, false)
@@ -88,10 +89,10 @@ main :: proc()
         return
     }
 
-    aoc_now := get_aoc_now()
+    aoc_now := utils.get_aoc_now()
 
-    day, day_ok := get_advent_day(aoc_now, transmute(int)args.day)
-    year, year_ok := get_advent_year(aoc_now, transmute(int)args.year)
+    day, day_ok := utils.get_advent_day(aoc_now, transmute(int)args.day)
+    year, year_ok := utils.get_advent_year(aoc_now, transmute(int)args.year)
     if !day_ok || !year_ok
     {
         fmt.println("Exiting...")
@@ -101,7 +102,7 @@ main :: proc()
     when PROFILING
     {
         // only after argument parsing so we can create dynamic profiling
-        spall_ctx = spall.context_create(fmt.aprintf("%v_day%d_%v.spall", year, day,time.now()))
+        spall_ctx = spall.context_create(fmt.aprintf("%v_day%d_%v.spall", year, day, time.now()))
         defer spall.context_destroy(&spall_ctx)
         buffer_backing := make([]u8, spall.BUFFER_DEFAULT_SIZE)
         defer delete(buffer_backing)
@@ -121,13 +122,13 @@ main :: proc()
 
     // TODO: Maybe make this enumerated arrays so we can initialize them inline?
     // It'd cost some extra byte with the enum, but it'd definitely be cleaner
-    solutions_26 : map[int]proc(_ : []string, _ : runtime.Allocator) -> (solution_answer, solution_answer)
-    solutions_26[1] = solution_26_day_1
+    solutions_26 : map[int]proc(_ : []string, _ : runtime.Allocator) -> (utils.solution_answer, utils.solution_answer)
+    //solutions_26[1] = aoc26.solution_26_day_1
     //solutions_26[2] = solution_26_day_2
     //solutions_26[3] = solution_26_day_3
-    defer delete(solutions_26)
+    //defer delete(solutions_26)
 
-    solutions : map[int]proc(_ : []string, _ : runtime.Allocator) -> (solution_answer, solution_answer)
+    solutions : map[int]proc(_ : []string, _ : runtime.Allocator) -> (utils.solution_answer, utils.solution_answer)
 
     switch year
     {
@@ -137,9 +138,10 @@ main :: proc()
             return
     }
 
+
     // Downloading the session helps us pre-fetch
     // Though ideally, we'd be able to download only as needed ig
-    input_file, _ := get_input_file(day, year, session_cookie = aoc_session)
+    input_file, _ := utils.get_input_file(day, year, session_cookie = aoc_session)
     delete(aoc_session)
 
     if !(day in solutions)
@@ -155,7 +157,7 @@ main :: proc()
 
     curr_sol := solutions[day]
 
-    lines, _ := read_file_as_lines(input_file, allocator = context.allocator)
+    lines, _ := utils.read_file_as_lines(input_file, allocator = context.allocator)
 
     when USE_TRACK_ALLOCATOR
     {

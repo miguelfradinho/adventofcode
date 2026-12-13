@@ -1,13 +1,13 @@
 all: build
 
 build:
-	odin build .
+	odin build . -collection:aoc=./
 
 debug:
-	odin build . -o:debug
+	odin build . -collection:aoc=./ -o:debug
 
 release:
-	odin build . -o:speed
+	odin build . -collection:aoc=./ -o:speed
 
 profile:
-	odin build . -o:speed -define:PROFILING=true
+	odin build . -collection:aoc=./ -o:speed -define:PROFILING=true
