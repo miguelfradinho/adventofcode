@@ -1,5 +1,5 @@
 #+build ignore
-package adventofcode_25_day1
+package adventofcode_25
 
 import "base:runtime"
 import "core:fmt"

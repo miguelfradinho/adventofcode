@@ -1,5 +1,5 @@
-//#+build ignore
-package adventofcode_25_day2
+#+build ignore
+package adventofcode_25
 
 import "core:c"
 import pcre2 "vendor:pcre2"
